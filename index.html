@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Новым Годом, Наиля!</title>
+    <style>
+        /* ------------------
+           ОБЩИЕ СТИЛИ И ФОН 
+           ------------------ */
+        :root {
+            --milky-bg: #f8f5ee;
+            --main-red: #c93b4f;
+            --main-green: #378b66;
+            --santa-red: #e6194b;
+            --elf-green: #3cb44b;
+            --envelope-brown: #964b00;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--milky-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden; 
+            position: relative; 
+        }
+
+        /* ------------------
+           АНИМАЦИЯ СНЕГА (Фоновый эффект)
+           ------------------ */
+        .snowflake {
+            color: #ccc;
+            font-size: 1em;
+            font-family: Arial, sans-serif;
+            text-shadow: 0 0 1px #000;
+            position: fixed;
+            top: -10%;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+        @keyframes sway {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(50px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* ------------------
+           ДЕКОРАЦИИ (ЕЛОЧКИ, КОНФЕТЫ) - ДВИЖЕНИЕ
+           ------------------ */
+        .decoration {
+            position: fixed; 
+            opacity: 0.7;
+            pointer-events: none;
+            z-index: 2; 
+            animation: move-decoration linear infinite alternate;
+        }
+        @keyframes move-decoration {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(10px) rotate(2deg); }
+        }
+        
+        .tree { 
+            width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 30px solid var(--main-green);
+        }
+        .tree:nth-child(1) { top: 10vh; left: 15%; animation-duration: 5s; }
+        .tree:nth-child(2) { top: 60vh; right: 8%; animation-duration: 7s; }
+        .tree:nth-child(3) { bottom: 5vh; left: 25%; animation-duration: 6s; }
+        .tree:nth-child(4) { top: 30vh; right: 40%; transform: scale(0.8); animation-duration: 8s; }
+        .tree:nth-child(5) { bottom: 20vh; right: 45%; transform: scale(1.1); animation-duration: 4s; }
+
+        .candy { 
+            width: 20px; height: 20px; border-radius: 50%;
+            background: repeating-linear-gradient(
+                45deg, var(--main-red), var(--main-red) 7px, white 7px, white 14px
+            );
+        }
+        .candy:nth-child(6) { top: 25vh; right: 5%; animation-duration: 4.5s; }
+        .candy:nth-child(7) { bottom: 15vh; left: 5%; animation-duration: 6.5s; }
+        .candy:nth-child(8) { top: 80vh; right: 20%; animation-duration: 5.5s; }
+        .candy:nth-child(9) { top: 5vh; left: 5%; animation-duration: 7.5s; }
+        .candy:nth-child(10) { bottom: 30vh; right: 25%; animation-duration: 3.5s; }
+        .candy:nth-child(11) { top: 40vh; left: 30%; animation-duration: 5s; }
+
+        /* ------------------
+           КОНТЕЙНЕР ОТКРЫТКИ И ПРОЧЕЕ
+           ------------------ */
+        .card-container {
+            position: relative; z-index: 10; width: 90vw; max-width: 600px; background-color: white; padding: 30px 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); text-align: center; min-height: 400px;
+        }
+
+        h1 { color: var(--main-red); font-size: 10vw; margin-bottom: 40px; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1); }
+        @media (min-width: 768px) { h1 { font-size: 48px; } }
+
+        .character { position: absolute; font-size: 30px; font-weight: bold; z-index: 15; padding: 5px; border-radius: 50%; pointer-events: none; }
+        .santa { background-color: var(--santa-red); color: white; top: -15px; right: 15px; padding: 10px; box-shadow: 0 0 8px rgba(0, 0, 0, 0.3); }
+        .elf { background-color: var(--main-green); color: white; bottom: -15px; left: 15px; padding: 10px; transform: rotate(-10deg); box-shadow: 0 0 8px rgba(0, 0, 0, 0.3); }
+
+        /* ИНТЕРАКТИВНЫЙ КОНВЕРТ */
+        .envelope-wrapper { position: relative; width: 90%; max-width: 350px; height: 200px; margin: 50px auto 0; perspective: 1000px; }
+        #open-envelope { display: none; }
+        .envelope { position: absolute; width: 100%; height: 100%; background-color: var(--envelope-brown); border-radius: 10px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); }
+        .envelope-front { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--envelope-brown); z-index: 10; border-radius: 10px; cursor: pointer; transition: transform 0.6s ease-in-out, background-color 0.6s; }
+        .envelope-front::before { content: ''; position: absolute; top: 0; left: 0; width: 0; height: 0; border-top: 100px solid #a3662d; border-right: 175px solid transparent; border-left: 175px solid transparent; z-index: 11; transform-origin: top; transition: transform 0.6s ease-in-out; border-radius: 10px; }
+
+        .wish-note { position: absolute; width: 95%; height: 300px; background: white; border: 5px solid var(--main-red); border-radius: 8px; padding: 20px; z-index: 5; transition: transform 0.6s ease-in-out, opacity 0.4s ease-in-out; left: 50%; transform: translateX(-50%) translateY(60%) scale(0.1); opacity: 0; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
+        .wish-note p { font-size: 16px; line-height: 1.4; color: #333; margin: 0; text-align: left; }
+
+        #open-envelope:checked ~ .envelope-front::before { transform: rotateX(180deg) translateY(-100%); z-index: 1; }
+        #open-envelope:checked ~ .wish-note { transform: translateX(-50%) translateY(-150px) scale(1); opacity: 1; z-index: 15; }
+    </style>
+    <!-- Генерация снежинок с разными параметрами (ОСТАВЛЕНО) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const numSnowflakes = 50;
+            const body = document.body;
+            for (let i = 0; i < numSnowflakes; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                snowflake.textContent = '❄';
+                
+                const size = Math.random() * 10 + 10;
+                const duration = Math.random() * 10 + 5;
+                const delay = Math.random() * -10;
+                const left = Math.random() * 100;
+                
+                snowflake.style.fontSize = `${size}px`;
+                snowflake.style.animationDuration = `${duration}s`;
+                snowflake.style.animationDelay = `${delay}s`;
+                snowflake.style.left = `${left}vw`;
+
+                if (Math.random() > 0.5) {
+                    snowflake.style.animationName = 'fall, sway';
+                    snowflake.style.animationDuration = `${duration}s, ${duration/2}s`;
+                }
+
+                body.appendChild(snowflake);
+            }
+        });
+        
+        // JS ДЛЯ МУЗЫКИ - АКТИВАЦИЯ ПРИ ОТКРЫТИИ КОНВЕРТА
+        function initializeMusicToggle() {
+            const audio = document.getElementById('newYearMusic');
+            const checkbox = document.getElementById('open-envelope');
+            
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    // Конверт открыт -> включаем музыку
+                    audio.play().catch(error => {
+                        console.error("Не удалось включить музыку автоматически:", error);
+                    });
+                } else {
+                    // Конверт закрыт (если повторный клик) -> ставим на паузу
+                    audio.pause();
+                }
+            });
+        }
+        document.addEventListener('DOMContentLoaded', initializeMusicToggle);
+    </script>
+</head>
+<body>
+
+    <!-- ------------------
+         МУЗЫКАЛЬНЫЙ ЭЛЕМЕНТ (Без autoplay)
+         ------------------ -->
+    <audio id="newYearMusic" loop>
+        <!-- ЗАМЕНИТЕ "new_year_music.mp3" НА ПУТЬ К ВАШЕМУ ФАЙЛУ -->
+        <source src="new_year_music.mp3" type="audio/mpeg">
+        Ваш браузер не поддерживает аудио.
+    </audio>
+
+    <!-- Кнопка Play/Pause удалена. Музыка включается при клике на конверт. -->
+
+    <!-- Декорации на фоне (ДВИЖУЩИЕСЯ) -->
+    <div class="decoration tree"></div>
+    <div class="decoration tree"></div>
+    <div class="decoration tree"></div>
+    <div class="decoration tree"></div>
+    <div class="decoration tree"></div>
+    <div class="decoration candy"></div>
+    <div class="decoration candy"></div>
+    <div class="decoration candy"></div>
+    <div class="decoration candy"></div>
+    <div class="decoration candy"></div>
+    <div class="decoration candy"></div>
+
+
+    <div class="card-container">
+        
+        <h1>С Новым Годом, Наиля!</h1>
+
+        <div class="character santa">🎅</div>
+        <div class="character elf">🧝</div>
+
+        <!-- ИНТЕРАКТИВНЫЙ КОНВЕРТ -->
+        <div class="envelope-wrapper">
+            
+            <!-- Чекбокс, управляющий состоянием открытия/закрытия -->
+            <input type="checkbox" id="open-envelope">
+            
+            <div class="envelope"></div>
+
+            <!-- ЛИСТ С ПОЖЕЛАНИЕМ -->
+            <div class="wish-note">
+                <p style="color: var(--main-red); font-weight: bold; margin-bottom: 10px; text-align: center;">Наиля, от всей души!</p>
+                <p>
+                    Пусть этот год принесет тебе волшебство, радость и вдохновение! 
+                    Желаю невероятного успеха в твоих начинаниях, уюта в доме и счастья в каждом новом дне. 
+                    Пусть все мечты сбываются, как по взмаху волшебной палочки!
+                </p>
+                <!-- Имя отправителя заменено на запрошенное "Адалят" -->
+                <p style="color: var(--main-red); text-align: right; margin-top: 15px; font-weight: bold;">С Новым годом, от Адалят :)</p>
+            </div>
+            
+            <!-- Кликабельная область (открытие конверта) -->
+            <label for="open-envelope" class="envelope-front"></label>
+
+        </div>
+
+    </div>
+    <!-- Музыка включается после первого клика на конверт -->
+</body>
+</html>
